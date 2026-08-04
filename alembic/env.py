@@ -8,6 +8,9 @@ from alembic import context
 from app.core.config import settings
 from app.db.base import Base
 from app.models.user import User  # noqa: F401
+from app.models.role import Role  # noqa: F401
+from app.models.permission import Permission  # noqa: F401
+from app.models.associations import user_roles, role_permissions  # noqa: F401
 
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.

@@ -1,9 +1,12 @@
 from datetime import datetime
 
 from sqlalchemy import String, Boolean, DateTime, func
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.base import Base
+
+from app.models.associations import user_roles
+from app.models.role import Role
 
 
 class User(Base):
@@ -28,6 +31,10 @@ class User(Base):
         DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False
     )
     deleted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+    roles: Mapped[list["Role"]] = relationship(
+        secondary=user_roles, back_populates="users"
+    )
 
     def __repr__(self) -> str:
         return f"<User id={self.id} email={self.email}>"
