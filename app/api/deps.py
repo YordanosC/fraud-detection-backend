@@ -13,13 +13,19 @@ from fastapi import HTTPException, status as http_status
 
 from app.core.exceptions import PermissionDeniedError
 
-oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/v1/auth/login")
+from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
+
+
+# oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/v1/auth/login")
+
+bearer_scheme = HTTPBearer()
 
 
 def get_current_user(
-    token: str = Depends(oauth2_scheme),
+    credentials: HTTPAuthorizationCredentials = Depends(bearer_scheme),
     db: Session = Depends(get_db),
 ) -> User:
+    token = credentials.credentials
     try:
         payload = decode_token(token)
     except JWTError:
