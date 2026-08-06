@@ -4,6 +4,7 @@ from app.api.v1.router import api_router
 from app.core.config import settings
 from app.core.exceptions import AppException, app_exception_handler, unhandled_exception_handler
 from app.core.logging import setup_logging, logger
+from app.models import User, Role, Permission  # noqa: F401  # ensures all mappers are configured at startup
 
 setup_logging()
 

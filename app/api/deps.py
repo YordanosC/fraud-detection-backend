@@ -9,6 +9,10 @@ from app.db.session import get_db
 from app.models.user import User
 from app.repositories import user_repo
 
+from fastapi import HTTPException, status as http_status
+
+from app.core.exceptions import PermissionDeniedError
+
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/v1/auth/login")
 
 
@@ -36,3 +40,34 @@ def get_current_user(
         raise UnauthorizedError("This account has been deactivated")
 
     return user
+
+def require_role(*allowed_roles: str):
+    def dependency(current_user: User = Depends(get_current_user)) -> User:
+        if current_user.is_superuser:
+            return current_user
+
+        user_role_names = {role.name for role in current_user.roles}
+        if not user_role_names.intersection(allowed_roles):
+            raise PermissionDeniedError(
+                f"This action requires one of the following roles: {', '.join(allowed_roles)}"
+            )
+        return current_user
+
+    return dependency
+
+
+def require_permission(*required_permissions: str):
+    def dependency(current_user: User = Depends(get_current_user)) -> User:
+        if current_user.is_superuser:
+            return current_user
+
+        user_permission_codes = {
+            perm.code for role in current_user.roles for perm in role.permissions
+        }
+        if not user_permission_codes.issuperset(required_permissions):
+            raise PermissionDeniedError(
+                f"This action requires the following permission(s): {', '.join(required_permissions)}"
+            )
+        return current_user
+
+    return dependency
